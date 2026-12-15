@@ -12,13 +12,17 @@ const nav = [
     <title>Secbau</title>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" type="image/png" href="/favicon.png"/>
+    <link rel="apple-touch-icon" href="/favicon.png"/>
     <script is:inline src="/reveal.js" defer/>
 </head>
 <body class="min-h-screen flex flex-col bg-gray-50 text-gray-900">
 <header class="sticky top-0 z-20 border-b bg-white/70 backdrop-blur">
     <nav class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
-        <a href="/" class="text-lg font-semibold">Secbau</a>
-        <ul class="flex gap-5 text-sm">
+        <a href="/" class="flex shrink-0 items-center" aria-label="Secbau – Startseite">
+            <img src="/logo-sm.png" alt="Secbau Logo" width="92" height="48" class="h-10 w-auto max-w-none"/>
+        </a>
+        <ul class="flex gap-3 sm:gap-5 text-xs sm:text-sm">
             {nav.map(n =>
                     <li><a class="hover:text-gray-600" href={n.href}>{n.label}</a></li>)}
         </ul>
