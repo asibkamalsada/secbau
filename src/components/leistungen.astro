@@ -1,0 +1,138 @@
+---
+/**
+ * leistungen.astro — Detailabschnitte je Leistungsbereich mit Bildergalerie + Lightbox.
+ * Bereiche ohne Bilder werden ohne Galerie gerendert.
+ */
+import {Image, getImage} from "astro:assets";
+import {sections, EINSATZGEBIET} from "../lib/sections";
+
+// Große Version für die Lightbox (WebP, max. 1600 px)
+const items = await Promise.all(sections.map(async (s) => ({
+    ...s,
+    bilder: await Promise.all(s.bilder.map(async (b) => ({
+        ...b,
+        full: (await getImage({src: b.src, width: Math.min(1600, b.src.width), format: "webp"})).src,
+    }))),
+})));
+---
+{items.map((s, i) => (
+<section id={s.id} aria-labelledby={`${s.id}-title`}
+         class:list={["section border-t border-stone-200/70", i % 2 === 0 ? "bg-stone-50" : "bg-white"]}>
+    <div class="container-x">
+        <div class="grid gap-10 lg:grid-cols-5 lg:gap-16">
+            <header class="lg:col-span-3" data-reveal>
+                <p class="eyebrow">Leistung 0{i + 1}</p>
+                <h2 id={`${s.id}-title`} class="section-title mt-3">{s.title}</h2>
+                <p class="mt-5 text-lg leading-relaxed text-stone-600 text-pretty">{s.text}</p>
+                <p class="mt-4 text-stone-700">{s.footer}</p>
+            </header>
+
+            <div class="lg:col-span-2" data-reveal>
+                <ul class="grid gap-3 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-stone-200/80">
+                    {s.leistungen.map((l) => (
+                        <li class="flex gap-3 text-stone-700">
+                            <svg class="mt-0.5 h-5 w-5 flex-none text-brand-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 4.15a.75.75 0 0 1 .14 1.05l-8 10.5a.75.75 0 0 1-1.13.08l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.9 3.9 7.48-9.82a.75.75 0 0 1 1.05-.15Z" clip-rule="evenodd"/></svg>
+                            <span>{l}</span>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </div>
+
+        {s.bilder.length > 0 && (
+        <div class="relative mt-10" data-reveal>
+            <div id={`gal-${s.id}`} tabindex="0" aria-label={`Bildergalerie ${s.title}`}
+                 class="gallery-track -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-3 sm:mx-0 sm:px-0 sm:scroll-px-0">
+                {s.bilder.map((b, j) => (
+                    <a href={b.full} data-lightbox={s.id} data-caption={b.caption}
+                       class="group relative flex-none snap-start overflow-hidden rounded-2xl bg-stone-200">
+                        <Image src={b.src} alt={`${s.title}: ${b.caption}`} height={300} densities={[1, 2]}
+                               class="h-60 w-auto object-cover transition duration-500 group-hover:scale-105 sm:h-72"
+                               loading={j < 3 ? "eager" : "lazy"} draggable="false"/>
+                        <span class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-2 pt-8 text-xs font-medium capitalize text-white opacity-0 transition group-hover:opacity-100">{b.caption}</span>
+                    </a>
+                ))}
+            </div>
+            <div class="mt-3 hidden items-center justify-between md:flex">
+                <p class="text-sm text-stone-500">{s.bilder.length} Projektbilder · zum Vergrößern anklicken</p>
+                <div class="flex gap-2">
+                    <button type="button" class="rounded-full bg-white p-2.5 shadow-sm ring-1 ring-stone-200 transition hover:bg-stone-100"
+                            data-scroll-target={`gal-${s.id}`} data-direction="-1" aria-label="Vorherige Bilder">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+                    <button type="button" class="rounded-full bg-white p-2.5 shadow-sm ring-1 ring-stone-200 transition hover:bg-stone-100"
+                            data-scroll-target={`gal-${s.id}`} data-direction="1" aria-label="Nächste Bilder">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        )}
+
+        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" data-reveal>
+            <a href="#kontakt" class="btn btn-dark">Kostenloses Angebot</a>
+            <p class="text-sm text-stone-500">Einsatzgebiet: {EINSATZGEBIET}</p>
+        </div>
+    </div>
+</section>
+))}
+
+<dialog id="lightbox" aria-label="Bildansicht">
+    <figure class="relative flex flex-col items-center">
+        <img id="lightbox-img" src="" alt="" class="max-h-[85vh] max-w-[92vw] rounded-xl object-contain shadow-2xl"/>
+        <figcaption id="lightbox-cap" class="mt-3 text-sm capitalize text-stone-300"></figcaption>
+    </figure>
+    <button type="button" data-lb="close" aria-label="Schließen" class="fixed right-4 top-4 rounded-full bg-white/10 p-2.5 text-white hover:bg-white/20">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+    </button>
+    <button type="button" data-lb="-1" aria-label="Vorheriges Bild" class="fixed left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+    <button type="button" data-lb="1" aria-label="Nächstes Bild" class="fixed right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+    </button>
+</dialog>
+
+<script is:inline>
+    (() => {
+        // Galerie-Pfeile
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-scroll-target]');
+            if (!btn) return;
+            const el = document.getElementById(btn.dataset.scrollTarget);
+            if (el) el.scrollBy({left: el.clientWidth * 0.8 * parseInt(btn.dataset.direction, 10), behavior: 'smooth'});
+        });
+
+        // Lightbox
+        const dlg = document.getElementById('lightbox');
+        if (!dlg || !dlg.showModal) return;
+        const img = document.getElementById('lightbox-img');
+        const cap = document.getElementById('lightbox-cap');
+        let group = [], idx = 0;
+        const show = (i) => {
+            idx = (i + group.length) % group.length;
+            const a = group[idx];
+            img.src = a.href;
+            img.alt = a.querySelector('img')?.alt || '';
+            cap.textContent = `${a.dataset.caption} · ${idx + 1} / ${group.length}`;
+        };
+        document.addEventListener('click', (e) => {
+            const a = e.target.closest('a[data-lightbox]');
+            if (!a) return;
+            e.preventDefault();
+            group = Array.from(document.querySelectorAll(`a[data-lightbox="${a.dataset.lightbox}"]`));
+            show(group.indexOf(a));
+            dlg.showModal();
+        });
+        dlg.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-lb]');
+            if (b) return b.dataset.lb === 'close' ? dlg.close() : show(idx + parseInt(b.dataset.lb, 10));
+            if (e.target === dlg) dlg.close();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (!dlg.open) return;
+            if (e.key === 'ArrowRight') show(idx + 1);
+            if (e.key === 'ArrowLeft') show(idx - 1);
+        });
+    })();
+</script>

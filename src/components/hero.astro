@@ -1,0 +1,91 @@
+---
+/**
+ * hero.astro — Hero + Übersicht der Leistungsbereiche.
+ * Inhalte & Bilder: src/lib/sections.ts
+ */
+import {Image} from "astro:assets";
+import {sections, EINSATZGEBIET} from "../lib/sections";
+
+const mosaic = ["fassade", "innenausbau", "erdarbeiten", "aussenanlagen"]
+    .map((id) => sections.find((s) => s.id === id)?.coverImg)
+    .filter(Boolean);
+---
+<section class="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-white" aria-label="Secbau – Bau & Ausbau aus einer Hand">
+    <div aria-hidden="true" class="pointer-events-none absolute -right-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-brand-300/30 blur-3xl"></div>
+
+    <div class="container-x relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-2 lg:py-24">
+        <div data-reveal-stagger="90">
+            <p class="eyebrow" data-reveal>Fachbetrieb aus Leipzig</p>
+            <h1 class="mt-4 text-4xl font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl" data-reveal>
+                Ihr Zuhause,<br/><span class="relative whitespace-nowrap">unser Handwerk<span aria-hidden="true" class="absolute inset-x-0 bottom-1 -z-10 h-3 bg-brand-300/70 sm:h-4"></span></span>
+            </h1>
+            <p class="mt-6 max-w-xl text-lg text-stone-600 text-pretty" data-reveal>
+                Baggerarbeiten, Außenanlagen, Innenausbau, Fassade &amp; WDVS und Grünpflege – alles aus einer Hand,
+                sauber ausgeführt und termintreu.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3" data-reveal>
+                <a href="#kontakt" class="btn btn-primary px-6 py-3 text-base">
+                    Kostenloses Angebot
+                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.64l-3.97-3.97a.75.75 0 1 1 1.06-1.06l5.25 5.25a.75.75 0 0 1 0 1.06l-5.25 5.25a.75.75 0 1 1-1.06-1.06l3.97-3.97H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg>
+                </a>
+                <a href="#leistungen" class="btn btn-ghost px-6 py-3 text-base">Leistungen ansehen</a>
+            </div>
+            <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-stone-600" data-reveal>
+                <li class="flex items-center gap-2">
+                    <svg class="h-5 w-5 text-brand-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="m9.69 18.93.01.01a.75.75 0 0 0 .6 0l.01-.01.02-.01a15 15 0 0 0 1.14-.73 16.8 16.8 0 0 0 2.62-2.33C15.84 14 17.5 11.47 17.5 8.5a7.5 7.5 0 0 0-15 0c0 2.97 1.66 5.5 3.41 7.36a16.8 16.8 0 0 0 3.76 3.06l.02.01ZM10 11.25a2.75 2.75 0 1 0 0-5.5 2.75 2.75 0 0 0 0 5.5Z" clip-rule="evenodd"/></svg>
+                    {EINSATZGEBIET}
+                </li>
+                <li class="flex items-center gap-2">
+                    <svg class="h-5 w-5 text-brand-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.86-9.81a.75.75 0 0 0-1.22-.88l-3.24 4.53-1.63-1.62a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.1l3.75-5.24Z" clip-rule="evenodd"/></svg>
+                    Unverbindliche Beratung
+                </li>
+            </ul>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 sm:gap-4" data-reveal>
+            {mosaic.map((img, i) => (
+                <Image src={img!.src} alt={img!.caption} widths={[320, 480, 640]} sizes="(min-width: 1024px) 300px, 45vw"
+                       loading="eager" fetchpriority={i === 0 ? "high" : "auto"}
+                       class:list={["w-full rounded-2xl object-cover shadow-lg ring-1 ring-black/5",
+                           i % 2 === 0 ? "aspect-square" : "aspect-square translate-y-6"]}/>
+            ))}
+        </div>
+    </div>
+</section>
+
+<section id="leistungen" class="section bg-white pt-8 sm:pt-12" aria-labelledby="leistungen-title">
+    <div class="container-x">
+        <div class="max-w-2xl" data-reveal>
+            <p class="eyebrow">Leistungen</p>
+            <h2 id="leistungen-title" class="section-title mt-3">Vom ersten Spatenstich bis zur fertigen Fassade</h2>
+        </div>
+
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="70">
+            {sections.map((s, i) => (
+                <a href={`#${s.id}`} data-reveal
+                   class="group relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-3xl bg-stone-900 p-6 text-white shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl">
+                    {s.coverImg && (
+                        <Image src={s.coverImg.src} alt="" widths={[400, 640, 800]} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                               class="absolute inset-0 -z-10 h-full w-full object-cover transition duration-500 group-hover:scale-105"/>
+                    )}
+                    <div aria-hidden="true" class="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent"></div>
+                    <span class="text-xs font-semibold tracking-widest text-brand-300">0{i + 1}</span>
+                    <h3 class="mt-1 text-xl font-bold">{s.title}</h3>
+                    <p class="mt-1 text-sm text-stone-200">{s.kurz}</p>
+                    <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-300">
+                        Mehr erfahren
+                        <svg class="h-4 w-4 transition group-hover:translate-x-1" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.64l-3.97-3.97a.75.75 0 1 1 1.06-1.06l5.25 5.25a.75.75 0 0 1 0 1.06l-5.25 5.25a.75.75 0 1 1-1.06-1.06l3.97-3.97H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg>
+                    </span>
+                </a>
+            ))}
+            <a href="#kontakt" data-reveal
+               class="group flex aspect-[4/3] flex-col justify-between rounded-3xl bg-brand-400 p-6 text-stone-950 transition hover:-translate-y-1 hover:shadow-xl">
+                <p class="text-2xl font-bold leading-tight text-balance">Alles aus einer Hand – ein Ansprechpartner für Ihr ganzes Projekt.</p>
+                <span class="inline-flex items-center gap-1 font-semibold">
+                    Jetzt anfragen
+                    <svg class="h-4 w-4 transition group-hover:translate-x-1" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.64l-3.97-3.97a.75.75 0 1 1 1.06-1.06l5.25 5.25a.75.75 0 0 1 0 1.06l-5.25 5.25a.75.75 0 1 1-1.06-1.06l3.97-3.97H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg>
+                </span>
+            </a>
+        </div>
+    </div>
+</section>
