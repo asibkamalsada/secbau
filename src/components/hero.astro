@@ -1,91 +1,156 @@
 ---
-/**
- * hero.astro — Hero + Übersicht der Leistungsbereiche.
- * Inhalte & Bilder: src/lib/sections.ts
- */
-import {Image} from "astro:assets";
-import {sections, EINSATZGEBIET} from "../lib/sections";
-
-const mosaic = ["fassade", "innenausbau", "erdarbeiten", "aussenanlagen"]
-    .map((id) => sections.find((s) => s.id === id)?.coverImg)
-    .filter(Boolean);
+/** hero.astro — Gelbe Startfläche mit Bagger, der wirklich gräbt (Logik: src/scripts/bagger.ts). */
+import Icon from "./icon.astro";
 ---
-<section class="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-white" aria-label="Secbau – Bau & Ausbau aus einer Hand">
-    <div aria-hidden="true" class="pointer-events-none absolute -right-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-brand-300/30 blur-3xl"></div>
+<section class="hero" aria-label="Willkommen bei Secbau">
+    <svg id="bagger" class="absolute inset-0 size-full" aria-hidden="true">
+        <circle data-sonne r="1" fill="#ffd24d"/>
+        <path data-tief fill="var(--color-erde-tief)"/>
+        <g data-maschine>
+            <!-- Zeichnung blickt nach rechts, wird per Skript gespiegelt. Boden = y 0 -->
+            <g data-aufbau>
+                <rect x="-52" y="-78" width="96" height="24" fill="#2b231c"/>
+                <path d="M-22 -92V-222q0-16 16-16H44q12 0 15 12L72 -160V-92Z" fill="#17130f"/>
+                <path d="M-8 -150V-212q0-10 10-10H40q7 0 9 8L60 -160V-150Z" fill="#bfe0ea"/>
+                <path d="M-8 -150 28 -222H40q7 0 9 8L52 -204 24 -150Z" fill="#dff1f6"/>
+                <!-- Fahrer -->
+                <path d="M2 -150q0-26 19-26t19 26Z" fill="#e2571e"/>
+                <circle cx="21" cy="-187" r="12" fill="#d9a27c"/>
+                <path d="M6 -190a15 15 0 0 1 30 0h5v5H6Z" fill="#fff"/>
+                <path d="M-152 -140q0-14 14-14H-24V-146H64q12 0 12 12v44q0 14-14 14H-138q-14 0-14-14Z" fill="#fff"/>
+                <path d="M-152 -108H76v18q0 14-14 14H-138q-14 0-14-14Z" fill="#d9d2c6"/>
+                <path d="M-152 -140q0-14 14-14h20v78h-20q-14 0-14-14Z" fill="#17130f"/>
+                <g stroke="#17130f" stroke-width="5" stroke-linecap="round"><path d="M-98 -138h44M-98 -127h44M-98 -116h44"/></g>
+                <rect x="-6" y="-250" width="20" height="12" rx="4" fill="#e2571e" class="lampe"/>
+            </g>
+            <rect x="-140" y="-60" width="268" height="60" rx="30" fill="#17130f"/>
+            <rect x="-126" y="-46" width="240" height="32" rx="16" fill="#4a3f35"/>
+            <g fill="#17130f"><circle cx="-104" cy="-30" r="19"/><circle cx="92" cy="-30" r="19"/><circle cx="-54" cy="-24" r="10"/><circle cx="-18" cy="-24" r="10"/><circle cx="18" cy="-24" r="10"/><circle cx="54" cy="-24" r="10"/></g>
+            <g fill="#8d8073"><circle cx="-104" cy="-30" r="7"/><circle cx="92" cy="-30" r="7"/></g>
 
-    <div class="container-x relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-2 lg:py-24">
-        <div data-reveal-stagger="90">
-            <p class="eyebrow" data-reveal>Fachbetrieb aus Leipzig</p>
-            <h1 class="mt-4 text-4xl font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl" data-reveal>
-                Ihr Zuhause,<br/><span class="relative whitespace-nowrap">unser Handwerk<span aria-hidden="true" class="absolute inset-x-0 bottom-1 -z-10 h-3 bg-brand-300/70 sm:h-4"></span></span>
-            </h1>
-            <p class="mt-6 max-w-xl text-lg text-stone-600 text-pretty" data-reveal>
-                Baggerarbeiten, Außenanlagen, Innenausbau, Fassade &amp; WDVS und Grünpflege – alles aus einer Hand,
-                sauber ausgeführt und termintreu.
-            </p>
-            <div class="mt-8 flex flex-wrap gap-3" data-reveal>
-                <a href="#kontakt" class="btn btn-primary px-6 py-3 text-base">
-                    Kostenloses Angebot
-                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.64l-3.97-3.97a.75.75 0 1 1 1.06-1.06l5.25 5.25a.75.75 0 0 1 0 1.06l-5.25 5.25a.75.75 0 1 1-1.06-1.06l3.97-3.97H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg>
-                </a>
-                <a href="#leistungen" class="btn btn-ghost px-6 py-3 text-base">Leistungen ansehen</a>
-            </div>
-            <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-stone-600" data-reveal>
-                <li class="flex items-center gap-2">
-                    <svg class="h-5 w-5 text-brand-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="m9.69 18.93.01.01a.75.75 0 0 0 .6 0l.01-.01.02-.01a15 15 0 0 0 1.14-.73 16.8 16.8 0 0 0 2.62-2.33C15.84 14 17.5 11.47 17.5 8.5a7.5 7.5 0 0 0-15 0c0 2.97 1.66 5.5 3.41 7.36a16.8 16.8 0 0 0 3.76 3.06l.02.01ZM10 11.25a2.75 2.75 0 1 0 0-5.5 2.75 2.75 0 0 0 0 5.5Z" clip-rule="evenodd"/></svg>
-                    {EINSATZGEBIET}
-                </li>
-                <li class="flex items-center gap-2">
-                    <svg class="h-5 w-5 text-brand-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.86-9.81a.75.75 0 0 0-1.22-.88l-3.24 4.53-1.63-1.62a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.1l3.75-5.24Z" clip-rule="evenodd"/></svg>
-                    Unverbindliche Beratung
-                </li>
-            </ul>
-        </div>
+            <g stroke-linecap="round"><path data-zyl="ausleger" stroke="#17130f" stroke-width="15"/><path data-stange="ausleger" stroke="#a79c90" stroke-width="7"/></g>
+            <g data-loeffel>
+                <path d="M4 10 86 38Q70 66 46 52T4 10Z" data-ladung fill="#6b4a31"/>
+                <path d="M-12 -14 14 -18Q74 -26 86 40L68 36Q56 22 6 14Z" fill="#17130f"/>
+                <path d="M20 -16Q66 -18 78 22" stroke="#5a4d42" stroke-width="5" fill="none"/>
+                <path d="M86 40l12 8-26-4Z" fill="#a79c90"/>
+            </g>
+            <g data-stiel>
+                <path d="M-46 -10 0 -24 190 -11q11 11 0 22L0 20Z" fill="#fff"/>
+                <path d="M-20 14 190 3v8L0 20Z" fill="#d9d2c6"/>
+                <circle cx="190" r="6" fill="#17130f"/>
+            </g>
+            <g stroke-linecap="round"><path data-zyl="stiel" stroke="#17130f" stroke-width="13"/><path data-stange="stiel" stroke="#a79c90" stroke-width="6"/></g>
+            <g data-ausleger>
+                <path d="M-16 -14Q90 -86 156 -70L276 -14q12 14-6 28L154 -24Q112 -34 12 18-16 20-16 -14Z" fill="#fff"/>
+                <path d="M-6 16Q100 -46 158 -36L276 6 270 14 154 -24Q112 -34 12 18Z" fill="#d9d2c6"/>
+                <text font-size="19" font-weight="900" fill="#17130f" text-anchor="middle" class="schrift" data-schrift>SECBAU</text>
+                <circle r="9" fill="#17130f"/><circle cx="270" r="9" fill="#17130f"/>
+            </g>
+        </g>
+        <path data-boden fill="var(--color-erde)"/>
+        <path data-kante fill="none" stroke="#6b4a31" stroke-width="7" stroke-linejoin="round"/>
+        <g data-steine fill="#5b3f2b"></g>
+        <g data-krumen fill="var(--color-erde)"></g>
+    </svg>
 
-        <div class="grid grid-cols-2 gap-3 sm:gap-4" data-reveal>
-            {mosaic.map((img, i) => (
-                <Image src={img!.src} alt={img!.caption} widths={[320, 480, 640]} sizes="(min-width: 1024px) 300px, 45vw"
-                       loading="eager" fetchpriority={i === 0 ? "high" : "auto"}
-                       class:list={["w-full rounded-2xl object-cover shadow-lg ring-1 ring-black/5",
-                           i % 2 === 0 ? "aspect-square" : "aspect-square translate-y-6"]}/>
-            ))}
-        </div>
-    </div>
-</section>
-
-<section id="leistungen" class="section bg-white pt-8 sm:pt-12" aria-labelledby="leistungen-title">
-    <div class="container-x">
-        <div class="max-w-2xl" data-reveal>
-            <p class="eyebrow">Leistungen</p>
-            <h2 id="leistungen-title" class="section-title mt-3">Vom ersten Spatenstich bis zur fertigen Fassade</h2>
-        </div>
-
-        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="70">
-            {sections.map((s, i) => (
-                <a href={`#${s.id}`} data-reveal
-                   class="group relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-3xl bg-stone-900 p-6 text-white shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl">
-                    {s.coverImg && (
-                        <Image src={s.coverImg.src} alt="" widths={[400, 640, 800]} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-                               class="absolute inset-0 -z-10 h-full w-full object-cover transition duration-500 group-hover:scale-105"/>
-                    )}
-                    <div aria-hidden="true" class="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent"></div>
-                    <span class="text-xs font-semibold tracking-widest text-brand-300">0{i + 1}</span>
-                    <h3 class="mt-1 text-xl font-bold">{s.title}</h3>
-                    <p class="mt-1 text-sm text-stone-200">{s.kurz}</p>
-                    <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-300">
-                        Mehr erfahren
-                        <svg class="h-4 w-4 transition group-hover:translate-x-1" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.64l-3.97-3.97a.75.75 0 1 1 1.06-1.06l5.25 5.25a.75.75 0 0 1 0 1.06l-5.25 5.25a.75.75 0 1 1-1.06-1.06l3.97-3.97H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg>
-                    </span>
-                </a>
-            ))}
-            <a href="#kontakt" data-reveal
-               class="group flex aspect-[4/3] flex-col justify-between rounded-3xl bg-brand-400 p-6 text-stone-950 transition hover:-translate-y-1 hover:shadow-xl">
-                <p class="text-2xl font-bold leading-tight text-balance">Alles aus einer Hand – ein Ansprechpartner für Ihr ganzes Projekt.</p>
-                <span class="inline-flex items-center gap-1 font-semibold">
-                    Jetzt anfragen
-                    <svg class="h-4 w-4 transition group-hover:translate-x-1" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.64l-3.97-3.97a.75.75 0 1 1 1.06-1.06l5.25 5.25a.75.75 0 0 1 0 1.06l-5.25 5.25a.75.75 0 1 1-1.06-1.06l3.97-3.97H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg>
-                </span>
-            </a>
+    <div class="container-x relative">
+        <h1>Ihr Zuhause, unser Handwerk.</h1>
+        <p class="mt-5 max-w-[34ch] text-lg font-medium leading-snug sm:mt-7 sm:text-xl">
+            Wir baggern, bauen aus, dämmen, pflastern und mähen. In Leipzig, Halle und bis 200 km drumherum.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+            <a href="#kontakt" class="btn btn-tinte">Kostenloses Angebot <Icon name="pfeil"/></a>
+            <a href="#leistungen" class="btn btn-hell">Leistungen ansehen</a>
         </div>
     </div>
+    <p class="hinweis"><span class="maus">Maus bewegen: baggern. Klicken: abkippen.</span><span class="tippen">Tippen Sie auf den Boden, dann baggern wir dort.</span></p>
 </section>
+
+<style>
+    .hero {
+        position: relative;
+        min-height: max(40rem, 100svh);
+        padding-top: clamp(7rem, 17vh, 11rem);
+        overflow: hidden;
+        background: var(--color-gelb);
+        isolation: isolate;
+    }
+
+    /* Platz für den Bagger unter den Knöpfen */
+    @media (max-width: 767px) {
+        .hero {
+            padding-bottom: 23rem;
+        }
+    }
+
+    #bagger {
+        z-index: -1;
+    }
+
+    :global(html:not(.js)) #bagger {
+        display: none;
+    }
+
+    h1 {
+        max-width: 11.5ch;
+        font-size: clamp(2.7rem, 7.1vw, 7rem);
+        font-stretch: 125%;
+        font-weight: 900;
+        line-height: .94;
+        letter-spacing: -.04em;
+    }
+
+    .schrift {
+        font-stretch: 125%;
+    }
+
+    .hinweis {
+        display: none;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 1.4rem;
+        text-align: center;
+        font-size: .95rem;
+        color: #dccbbb;
+        pointer-events: none;
+    }
+
+    .tippen {
+        display: none;
+    }
+
+    .lampe {
+        animation: blinken 1.2s steps(2, jump-none) infinite;
+    }
+
+    @keyframes blinken {
+        to {
+            fill: #ffe9a8;
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        :global(.js) .hinweis {
+            display: block;
+        }
+    }
+
+    @media (hover: none) {
+        .maus {
+            display: none;
+        }
+
+        .tippen {
+            display: inline;
+        }
+    }
+</style>
+
+<script>
+    import {startBagger} from "../scripts/bagger";
+
+    const svg = document.querySelector<SVGSVGElement>("#bagger");
+    if (svg) startBagger(svg);
+</script>

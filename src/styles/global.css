@@ -1,119 +1,136 @@
 @import "tailwindcss";
 
 @theme {
-    --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-    /* Markenfarbe aus dem Logo */
-    --color-brand-50: #fef9e7;
-    --color-brand-100: #fdf0c2;
-    --color-brand-300: #f9d65d;
-    --color-brand-400: #f6c21b;
-    --color-brand-500: #e0aa00;
-    --color-brand-600: #b88a00;
+    --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+    --color-gelb: #ffbe00;      /* Logo-Gelb */
+    --color-gelb-hell: #ffd24d;
+    --color-tinte: #17130f;     /* Text, Flächen */
+    --color-erde: #3b2618;
+    --color-erde-tief: #26170e;
+    --color-putz: #f3f1ec;      /* helle Fläche */
+    --color-himmel: #d5e8ef;
+    --color-gras: #5f9a3c;
+}
+
+@view-transition {
+    navigation: auto;
 }
 
 @layer base {
-    [id] {
-        scroll-margin-top: 5rem;
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 6rem;
+    }
+
+    body {
+        overflow-x: clip;
+    }
+
+    h1, h2, h3, .breit {
+        font-stretch: 118%;
+        font-weight: 800;
+        letter-spacing: -.025em;
+        line-height: 1.02;
+        text-wrap: balance;
     }
 
     ::selection {
-        background: var(--color-brand-300);
-        color: var(--color-stone-950);
+        background: var(--color-tinte);
+        color: var(--color-gelb);
     }
 
     :focus-visible {
-        outline: 2px solid var(--color-brand-500);
-        outline-offset: 2px;
+        outline: 3px solid var(--color-tinte);
+        outline-offset: 3px;
+    }
+
+    .dunkel :focus-visible {
+        outline-color: var(--color-gelb);
+    }
+
+    button, summary, label {
+        cursor: pointer;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *, ::before, ::after {
+            animation: none !important;
+            transition-duration: .01ms !important;
+            transition-delay: 0s !important;
+        }
+
+        ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+            animation: none !important;
+        }
     }
 }
 
 @layer components {
     .container-x {
-        @apply mx-auto max-w-7xl px-4 sm:px-6;
+        @apply mx-auto w-full max-w-[84rem] px-5 sm:px-8;
     }
 
-    .section {
-        @apply py-16 sm:py-24;
-    }
-
-    .eyebrow {
-        @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand-600;
-    }
-
-    .eyebrow::before {
-        content: "";
-        @apply h-px w-6 bg-brand-500;
-    }
-
-    .section-title {
-        @apply text-3xl font-bold tracking-tight text-balance sm:text-4xl;
+    .h-gross {
+        font-size: clamp(2.1rem, 5vw, 4.25rem);
     }
 
     .btn {
-        @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition
-        active:scale-[.98];
+        @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl px-6 py-3 font-bold;
+        transition: transform .2s, background-color .2s, color .2s, box-shadow .2s;
     }
 
-    .btn-primary {
-        @apply bg-brand-400 text-stone-950 shadow-sm shadow-brand-500/30 hover:bg-brand-300;
+    .btn svg {
+        transition: transform .25s;
     }
 
-    .btn-dark {
-        @apply bg-stone-900 text-white hover:bg-stone-700;
+    .btn:hover svg {
+        transform: translateX(4px);
     }
 
-    .btn-ghost {
-        @apply bg-white text-stone-900 ring-1 ring-stone-300 hover:bg-stone-50;
+    .btn:active {
+        transform: translateY(3px);
+        box-shadow: none !important;
     }
 
-    .field {
-        @apply w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400
-        transition outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-400/25;
+    .btn-tinte {
+        @apply bg-tinte text-white;
+        box-shadow: 0 4px 0 rgb(0 0 0 / .35);
     }
 
-    /* Reveal – nur mit JS aktiv, einmalig beim ersten Sichtbarwerden */
-    .js [data-reveal] {
-        opacity: 0;
-        transform: translateY(16px);
-        transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1);
+    .btn-tinte:hover {
+        background: #35291f;
     }
 
-    .js [data-reveal].reveal-show {
-        opacity: 1;
-        transform: none;
+    .btn-gelb {
+        @apply bg-gelb text-tinte;
+        box-shadow: 0 4px 0 #b88600;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .js [data-reveal] {
-            opacity: 1;
-            transform: none;
-            transition: none;
+    .btn-gelb:hover {
+        @apply bg-gelb-hell;
+    }
+
+    .btn-hell {
+        @apply bg-white text-tinte;
+        box-shadow: 0 4px 0 rgb(0 0 0 / .18);
+    }
+
+    /* Beim Hereinscrollen aufsteigen: reines CSS, ohne Unterstützung einfach sichtbar */
+    @supports (animation-timeline: view()) {
+        .auf {
+            animation: auf linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 70%;
         }
     }
+}
 
-    /* Galerie */
-    .gallery-track {
-        scrollbar-width: thin;
-        scrollbar-color: var(--color-stone-300) transparent;
-    }
-
-    /* Lightbox */
-    #lightbox {
-        @apply m-auto max-h-none max-w-none border-0 bg-transparent p-0;
-    }
-
-    #lightbox::backdrop {
-        background: rgb(12 10 9 / .92);
-        backdrop-filter: blur(4px);
-    }
-
-    /* Scroll-to-top Button */
-    #scrollTopBtn {
-        @apply fixed bottom-6 right-6 z-20 rounded-full bg-stone-900 p-3 text-white shadow-lg transition
-        opacity-0 pointer-events-none translate-y-2 hover:bg-stone-700;
-    }
-
-    #scrollTopBtn.show {
-        @apply opacity-100 pointer-events-auto translate-y-0;
+@keyframes auf {
+    from {
+        translate: 0 70px;
     }
 }

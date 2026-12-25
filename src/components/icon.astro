@@ -1,0 +1,13 @@
+---
+interface Props { name: keyof typeof pfade; class?: string }
+const pfade = {
+    pfeil: "M4 12h15M13 6l6 6-6 6",
+    links: "M20 12H5M11 6l-6 6 6 6",
+    haken: "M5 12.5l4.5 4.5L19 7.5",
+    zu: "M6 6l12 12M18 6L6 18",
+    menue: "M4 8h16M4 16h16",
+    bilder: "M4 7h12v12H4zM8 7V4h12v12h-4M4 16l4-4 5 5",
+};
+const {name, class: klasse = "size-5"} = Astro.props;
+---
+<svg class={klasse} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={pfade[name]}/></svg>

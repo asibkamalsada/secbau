@@ -3,9 +3,9 @@ import {getImage} from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Hero from "../components/hero.astro";
 import Leistungen from "../components/leistungen.astro";
+import VorherNachher from "../components/vorher-nachher.astro";
+import Galerie from "../components/galerie.astro";
 import Kontakt from "../components/kontakt.astro";
-import Impressum from "../components/impressum.astro";
-import Datenschutz from "../components/datenschutz.astro";
 import {sections} from "../lib/sections";
 
 const ogSrc = sections.find((s) => s.id === "fassade")?.coverImg?.src;
@@ -14,11 +14,7 @@ const og = ogSrc ? await getImage({src: ogSrc, width: 1200, format: "jpeg"}) : u
 <Base ogImage={og?.src}>
     <Hero/>
     <Leistungen/>
+    <VorherNachher/>
+    <Galerie/>
     <Kontakt/>
-    <div class="border-t border-stone-200 bg-stone-50">
-        <div class="container-x grid gap-12 py-16 md:grid-cols-2">
-            <Impressum/>
-            <Datenschutz/>
-        </div>
-    </div>
 </Base>

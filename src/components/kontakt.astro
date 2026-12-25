@@ -1,69 +1,245 @@
 ---
-import {EINSATZGEBIET} from "../lib/sections";
----
-<!-- KONTAKT -->
-<section id="kontakt" class="section relative overflow-hidden bg-stone-900 text-white" aria-labelledby="kontakt-title">
-    <div aria-hidden="true" class="pointer-events-none absolute -left-32 -bottom-40 h-[28rem] w-[28rem] rounded-full bg-brand-400/15 blur-3xl"></div>
-    <div class="container-x relative grid gap-12 lg:grid-cols-2 lg:gap-20">
-        <div data-reveal-stagger="80">
-            <p class="eyebrow !text-brand-300" data-reveal>Kontakt</p>
-            <h2 id="kontakt-title" class="section-title mt-3" data-reveal>Erzählen Sie uns von Ihrem Vorhaben</h2>
-            <p class="mt-5 max-w-lg text-lg text-stone-300" data-reveal>
-                Wir melden uns schnellstmöglich mit einem unverbindlichen und kostenlosen Angebot.
-            </p>
+/** kontakt.astro — Einsatzgebiet als Umkreis und Anfrageformular (Formspree). */
+import Icon from "./icon.astro";
+import {sections, EINSATZGEBIET} from "../lib/sections";
 
-            <dl class="mt-10 grid gap-6" data-reveal>
-                <div class="flex gap-4">
-                    <dt class="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-white/10 text-brand-300">
-                        <span class="sr-only">E-Mail</span>
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.24a2.25 2.25 0 0 1-1.07 1.92l-7.5 4.61a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.91V6.75"/></svg>
-                    </dt>
-                    <dd class="pt-2.5"><a class="font-medium hover:text-brand-300" href="mailto:info@secbau.de">info@secbau.de</a></dd>
-                </div>
-                <div class="flex gap-4">
-                    <dt class="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-white/10 text-brand-300">
-                        <span class="sr-only">Adresse</span>
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.95-8.96a1.13 1.13 0 0 1 1.6 0L21.75 12M4.5 9.75v10.13c0 .62.5 1.12 1.13 1.12H9.75v-4.88c0-.62.5-1.12 1.13-1.12h2.25c.62 0 1.12.5 1.12 1.12V21h4.13c.62 0 1.12-.5 1.12-1.12V9.75M8.25 21h8.25"/></svg>
-                    </dt>
-                    <dd class="pt-2.5 text-stone-300">Mehmet Seçkin<br/>Ludwig Hupfeld Straße 16<br/>04178 Leipzig</dd>
-                </div>
-                <div class="flex gap-4">
-                    <dt class="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-white/10 text-brand-300">
-                        <span class="sr-only">Einsatzgebiet</span>
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.14-7.5 11.25-7.5 11.25S4.5 17.64 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
-                    </dt>
-                    <dd class="pt-2.5 text-stone-300">{EINSATZGEBIET}</dd>
-                </div>
-            </dl>
+// Echte Koordinaten; Abstand zur Mitte ist wurzelskaliert, damit nahe Orte lesbar bleiben
+const LEIPZIG = {lat: 51.34, lon: 12.37};
+const RADIUS = 270;
+const skala = (km: number) => Math.sqrt(km / 200) * RADIUS;
+const orte = ([
+    ["Schkeuditz", 51.396, 12.221, "end"], ["Halle", 51.482, 11.97, "end"], ["Dresden", 51.05, 13.737, "start"],
+    ["Chemnitz", 50.833, 12.924, "start"], ["Berlin", 52.52, 13.405, "start"], ["Magdeburg", 52.13, 11.63, "end"],
+    ["Erfurt", 50.978, 11.029, "end"],
+] as const).map(([name, lat, lon, anker]) => {
+    const dx = (lon - LEIPZIG.lon) * 111.32 * Math.cos(LEIPZIG.lat * Math.PI / 180);
+    const dy = (LEIPZIG.lat - lat) * 111.32;
+    const km = Math.hypot(dx, dy);
+    // Halle und Schkeuditz liegen eng beieinander
+    const ty = name === "Halle" ? -3 : name === "Schkeuditz" ? 18 : 7;
+    return {name, anker, ty, x: 300 + dx / km * skala(km), y: 300 + dy / km * skala(km)};
+});
+---
+<section id="kontakt" class="dunkel bg-erde text-white" aria-labelledby="kontakt-titel">
+    <div class="container-x grid gap-x-16 gap-y-12 py-20 sm:py-28 lg:grid-cols-[1fr_1.1fr]">
+        <div>
+            <h2 id="kontakt-titel" class="h-gross">Was sollen wir für Sie bauen?</h2>
+            <p class="mt-5 max-w-[44ch] text-lg text-[#e3d5c8]">Beschreiben Sie kurz Ihr Vorhaben. Sie bekommen ein kostenloses, unverbindliches Angebot.</p>
+            <p class="mt-6 text-xl font-bold"><a class="underline decoration-gelb decoration-3 underline-offset-6 hover:text-gelb" href="mailto:info@secbau.de">info@secbau.de</a></p>
+
+            <figure class="mt-10 max-w-[34rem]">
+                <svg viewBox="0 0 600 600" role="img" aria-label={`Einsatzgebiet: ${EINSATZGEBIET}`} class="umkreis">
+                    <circle cx="300" cy="300" r={RADIUS} fill="#4a3121"/>
+                    <circle cx="300" cy="300" r={skala(100)} fill="#5b3f2b"/>
+                    <circle cx="300" cy="300" r={skala(25)} fill="#6e4e37"/>
+                    <circle class="welle" cx="300" cy="300" r={RADIUS}/><circle class="welle" cx="300" cy="300" r={RADIUS}/>
+                    <g fill="#d9c5b3" font-size="17" font-weight="600" text-anchor="middle"><text x="300" y="556">200 km</text><text x="300" y={300 + skala(100) - 12}>100 km</text></g>
+                    {orte.map((o) => (
+                        <g><circle cx={o.x} cy={o.y} r="6" fill="#fff"/><text x={o.x + (o.anker === "end" ? -13 : 13)} y={o.y + o.ty} text-anchor={o.anker} fill="#fff" font-size="21" font-weight="600">{o.name}</text></g>
+                    ))}
+                    <circle cx="300" cy="300" r="12" fill="var(--color-gelb)"/>
+                    <text x="320" y="308" fill="var(--color-gelb)" font-size="27" font-weight="900">Leipzig</text>
+                </svg>
+                <figcaption class="mt-3 text-[#e3d5c8]">Einsatzgebiet: {EINSATZGEBIET}</figcaption>
+            </figure>
         </div>
 
-        <form action="https://formspree.io/f/xnnbrrnr" method="POST" name="kontakt" data-reveal
-              class="grid gap-5 self-start rounded-3xl bg-white p-6 text-stone-900 shadow-2xl sm:p-8">
-            <input type="hidden" name="_subject" value="Neue Anfrage über secbau.de"/>
-            <div class="grid gap-5 sm:grid-cols-2">
-                <label class="grid gap-1.5 text-sm font-medium">
-                    Name
-                    <input class="field" name="name" autocomplete="name" placeholder="Max Mustermann" required/>
-                </label>
-                <label class="grid gap-1.5 text-sm font-medium">
-                    E-Mail
-                    <input class="field" name="email" type="email" autocomplete="email" placeholder="max@beispiel.de" required/>
-                </label>
+        <div class="karte self-start">
+            <form action="https://formspree.io/f/xnnbrrnr" method="POST" name="kontakt" data-formular>
+                <input type="hidden" name="_subject" value="Neue Anfrage über secbau.de"/>
+                <fieldset>
+                    <legend>Worum geht es?</legend>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        {sections.map((s) => (
+                            <label class="wahl"><input type="checkbox" name="leistung" value={s.label} data-leistung={s.id}/><span>{s.label}</span></label>
+                        ))}
+                    </div>
+                </fieldset>
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <label>Name<input name="name" autocomplete="name" required/></label>
+                    <label>E-Mail<input name="email" type="email" autocomplete="email" required/></label>
+                </div>
+                <label>Telefon (optional)<input name="telefon" type="tel" autocomplete="tel"/></label>
+                <label>Ihr Vorhaben<textarea name="message" rows="5" required placeholder="Ort, Umfang, Terminwunsch"></textarea></label>
+                <button class="btn btn-gelb w-full text-lg" type="submit"><span data-text>Anfrage senden</span> <Icon name="pfeil"/></button>
+                <p data-fehler role="alert" hidden class="rounded-xl bg-[#fde3d8] p-4 text-base font-semibold text-[#7a2608]">Das hat nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie an info@secbau.de.</p>
+                <p class="text-sm text-[#5d5247]">Mit dem Absenden stimmen Sie der Verarbeitung Ihrer Angaben zur Bearbeitung der Anfrage zu. Mehr in der <a class="underline" href="/datenschutz/">Datenschutzerklärung</a>.</p>
+            </form>
+            <div data-danke hidden tabindex="-1" class="py-10 text-center outline-none">
+                <span class="haken"><Icon name="haken" class="size-12"/></span>
+                <h3 class="mt-6 text-3xl">Ihre Anfrage ist da.</h3>
+                <p class="mt-3">Danke! Wir melden uns schnellstmöglich bei Ihnen.</p>
             </div>
-            <label class="grid gap-1.5 text-sm font-medium">
-                Telefon <span class="sr-only">(optional)</span>
-                <input class="field" name="telefon" type="tel" autocomplete="tel" placeholder="optional – für Rückfragen"/>
-            </label>
-            <label class="grid gap-1.5 text-sm font-medium">
-                Ihr Vorhaben
-                <textarea class="field min-h-36 resize-y" name="message" required
-                          placeholder="Was soll gemacht werden? Ort, Umfang, Terminwunsch …"></textarea>
-            </label>
-            <button class="btn btn-primary w-full py-3 text-base" type="submit">
-                Anfrage senden
-                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M3.1 2.29a.75.75 0 0 0-.83 1.03l2.12 5.43h7.36a.75.75 0 0 1 0 1.5H4.39l-2.12 5.43a.75.75 0 0 0 .83 1.03 28.9 28.9 0 0 0 15.29-7.15.75.75 0 0 0 0-1.12A28.9 28.9 0 0 0 3.1 2.29Z"/></svg>
-            </button>
-            <p class="text-xs text-stone-500">Mit dem Absenden stimmen Sie der Verarbeitung Ihrer Angaben zur Bearbeitung der Anfrage zu. Mehr in der <a class="underline hover:text-stone-900" href="#datenschutz">Datenschutzerklärung</a>.</p>
-        </form>
+        </div>
     </div>
 </section>
+
+<style>
+    .umkreis {
+        width: 100%;
+        height: auto;
+    }
+
+    .welle {
+        fill: none;
+        stroke: var(--color-gelb);
+        stroke-width: 3;
+        transform-origin: 300px 300px;
+        opacity: 0;
+        animation: welle 5s linear infinite;
+    }
+
+    .welle + .welle {
+        animation-delay: 2.5s;
+    }
+
+    @keyframes welle {
+        from {
+            transform: scale(.04);
+            opacity: 1;
+        }
+        to {
+            transform: scale(1);
+            opacity: 0;
+        }
+    }
+
+    .karte {
+        padding: clamp(1.4rem, 4vw, 2.75rem);
+        border-radius: 1.75rem;
+        background: #fff;
+        color: var(--color-tinte);
+    }
+
+    form {
+        display: grid;
+        gap: 1.4rem;
+    }
+
+    form[hidden] {
+        display: none;
+    }
+
+    legend, form label:not(.wahl) {
+        font-weight: 700;
+    }
+
+    input:not([type="checkbox"]), textarea {
+        display: block;
+        width: 100%;
+        min-height: 3.1rem;
+        margin-top: .45rem;
+        padding: .7rem 1rem;
+        border: 2px solid transparent;
+        border-radius: .8rem;
+        background: var(--color-putz);
+        font-size: 1.0625rem;
+        font-weight: 500;
+        outline: none;
+        transition: border-color .2s, background-color .2s;
+    }
+
+    textarea {
+        resize: vertical;
+    }
+
+    ::placeholder {
+        color: #6d6358;
+    }
+
+    input:focus, textarea:focus {
+        border-color: var(--color-tinte);
+        background: #fff;
+    }
+
+    .wahl input {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .wahl {
+        position: relative;
+    }
+
+    .wahl span {
+        display: block;
+        padding: .6rem 1.05rem;
+        border-radius: .75rem;
+        background: var(--color-putz);
+        font-weight: 700;
+        transition: background-color .2s, scale .25s cubic-bezier(.3, 1.8, .5, 1);
+    }
+
+    .wahl:hover span {
+        background: #e6e2d9;
+    }
+
+    .wahl input:checked + span {
+        background: var(--color-gelb);
+        scale: 1.04;
+    }
+
+    .wahl input:focus-visible + span {
+        outline: 3px solid var(--color-tinte);
+        outline-offset: 2px;
+    }
+
+    .haken {
+        display: inline-grid;
+        place-items: center;
+        width: 6rem;
+        height: 6rem;
+        border-radius: 1.75rem;
+        background: var(--color-gelb);
+        animation: setzen .6s cubic-bezier(.3, 1.6, .5, 1);
+    }
+
+    @keyframes setzen {
+        from {
+            transform: translateY(-60px) rotate(-18deg);
+            opacity: 0;
+        }
+    }
+</style>
+
+<script>
+    const formular = document.querySelector<HTMLFormElement>("[data-formular]");
+    if (formular) {
+        // "Angebot anfragen" in einem Leistungsabschnitt wählt die Leistung vor
+        document.addEventListener("click", (e) => {
+            const id = (e.target as Element).closest<HTMLElement>("[data-anfrage]")?.dataset.anfrage;
+            const feld = id && formular.querySelector<HTMLInputElement>(`[data-leistung="${id}"]`);
+            if (feld) feld.checked = true;
+        });
+
+        const danke = document.querySelector<HTMLElement>("[data-danke]")!;
+        const fehler = formular.querySelector<HTMLElement>("[data-fehler]")!;
+        const knopf = formular.querySelector<HTMLButtonElement>("[type=submit]")!;
+        const text = knopf.querySelector("[data-text]")!;
+        formular.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (knopf.disabled) return;
+            const daten = new FormData(formular);
+            // Mehrfachauswahl als eine lesbare Zeile senden
+            const auswahl = daten.getAll("leistung");
+            daten.delete("leistung");
+            if (auswahl.length) daten.set("leistung", auswahl.join(", "));
+            knopf.disabled = true;
+            text.textContent = "Wird gesendet …";
+            fehler.hidden = true;
+            try {
+                const antwort = await fetch(formular.action, {method: "POST", body: daten, headers: {Accept: "application/json"}});
+                if (!antwort.ok) throw new Error(String(antwort.status));
+                formular.hidden = true;
+                danke.hidden = false;
+                danke.focus({preventScroll: true});
+                danke.scrollIntoView({block: "center"});
+            } catch {
+                fehler.hidden = false;
+            } finally {
+                knopf.disabled = false;
+                text.textContent = "Anfrage senden";
+            }
+        });
+    }
+</script>

@@ -1,0 +1,307 @@
+---
+/**
+ * galerie.astro — Alle Bilder, filterbar, mit Großansicht.
+ * Andere Abschnitte öffnen die Großansicht über data-oeffne="<bereich>" (optional data-datei="<datei>").
+ */
+import {Image, getImage} from "astro:assets";
+import Icon from "./icon.astro";
+import {sections} from "../lib/sections";
+
+const START = 12;
+// Reihum aus jedem Bereich, damit die Startansicht alle Gewerke zeigt
+const laengste = Math.max(...sections.map((s) => s.bilder.length));
+const bilder = await Promise.all(
+    Array.from({length: laengste}, (_, i) => sections.flatMap((s) => {
+        const b = s.bilder.at(-1 - i);
+        return s.bilder.length > i && b ? [{...b, bereich: s.id, label: s.label, nr: s.bilder.indexOf(b)}] : [];
+    })).flat().map(async (b) => ({
+        ...b,
+        ratio: b.src.width / b.src.height,
+        gross: (await getImage({src: b.src, width: Math.min(1600, b.src.width), format: "webp"})).src,
+    })),
+);
+---
+<section id="galerie" class="bg-putz py-20 sm:py-28" data-galerie data-start={START} aria-labelledby="galerie-titel">
+    <div class="container-x">
+        <h2 id="galerie-titel" class="h-gross">Einblicke von der Baustelle.</h2>
+        <div class="filter" role="group" aria-label="Bilder filtern">
+            <button type="button" data-filter="alle" aria-pressed="true">Alle</button>
+            {sections.map((s) => <button type="button" data-filter={s.id} aria-pressed="false">{s.label}</button>)}
+        </div>
+
+        <div class="wand" data-wand>
+            {bilder.map((b, i) => (
+                <a href={b.gross} data-bild={b.bereich} data-nr={b.nr} data-datei={b.file} data-text={b.caption}
+                   style={`--r:${b.ratio.toFixed(3)}`} class="auf">
+                    <Image src={b.src} alt={`${b.label}: ${b.caption}`} widths={[320, 560, 900]} sizes="(min-width: 1024px) 28vw, 60vw"/>
+                    <span>{b.caption}</span>
+                </a>
+            ))}
+        </div>
+        <button type="button" data-mehr class="btn btn-tinte mx-auto mt-10 !flex">Alle Bilder zeigen</button>
+    </div>
+</section>
+
+<dialog id="ansicht" class="dunkel" aria-label="Bildansicht">
+    <img src="data:," alt=""/>
+    <p aria-live="polite"></p>
+    <button type="button" data-los="zu" aria-label="Schließen" class="right-4 top-4"><Icon name="zu" class="size-6"/></button>
+    <button type="button" data-los="-1" aria-label="Vorheriges Bild" class="bottom-4 left-4 sm:bottom-1/2"><Icon name="links" class="size-6"/></button>
+    <button type="button" data-los="1" aria-label="Nächstes Bild" class="bottom-4 right-4 sm:bottom-1/2"><Icon name="pfeil" class="size-6"/></button>
+</dialog>
+
+<style>
+    .filter {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        margin: 2rem 0;
+    }
+
+    .filter button {
+        min-height: 2.75rem;
+        padding: .5rem 1.1rem;
+        border-radius: .75rem;
+        background: #fff;
+        font-weight: 700;
+        transition: background-color .2s, color .2s;
+    }
+
+    .filter button:hover {
+        background: #e6e2d9;
+    }
+
+    .filter button[aria-pressed="true"] {
+        background: var(--color-gelb);
+    }
+
+    /* Reihen gleicher Höhe: Breite folgt dem Seitenverhältnis */
+    .wand {
+        --h: clamp(9.5rem, 21vw, 19rem);
+        display: flex;
+        flex-wrap: wrap;
+        gap: clamp(.5rem, 1vw, .9rem);
+    }
+
+    .wand::after {
+        content: "";
+        flex: 5 1 0;
+    }
+
+    .wand a {
+        position: relative;
+        flex: var(--r) 1 calc(var(--r) * var(--h));
+        height: calc(var(--h) * 1.1);
+        overflow: hidden;
+        border-radius: 1rem;
+        background: #ddd6ca;
+    }
+
+    .wand a[hidden] {
+        display: none;
+    }
+
+    .wand :global(img) {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: scale .6s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .wand a:hover :global(img) {
+        scale: 1.06;
+    }
+
+    .wand span {
+        position: absolute;
+        left: .6rem;
+        bottom: .6rem;
+        padding: .3rem .7rem;
+        border-radius: .5rem;
+        background: #fff;
+        font-size: .9rem;
+        font-weight: 700;
+        opacity: 0;
+        translate: 0 8px;
+        transition: opacity .25s, translate .25s;
+    }
+
+    .wand a:is(:hover, :focus-visible) span {
+        opacity: 1;
+        translate: 0 0;
+    }
+
+    :global(html:not(.js)) [data-mehr], :global(html:not(.js)) .filter {
+        display: none !important;
+    }
+
+    #ansicht {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        background: var(--color-erde-tief);
+        color: #fff;
+    }
+
+    #ansicht[open] {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        justify-items: center;
+        gap: 1rem;
+        padding: 4.75rem 1rem 1.4rem;
+    }
+
+    #ansicht img {
+        max-width: 100%;
+        max-height: 100%;
+        align-self: center;
+        object-fit: contain;
+        border-radius: 1rem;
+    }
+
+    #ansicht p {
+        min-height: 3rem;
+        padding-inline: 4rem;
+        text-align: center;
+        font-weight: 600;
+    }
+
+    #ansicht p::first-letter {
+        text-transform: uppercase;
+    }
+
+    #ansicht button {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        width: 3.25rem;
+        height: 3.25rem;
+        border-radius: .9rem;
+        background: var(--color-gelb);
+        color: var(--color-tinte);
+        transition: background-color .2s;
+    }
+
+    #ansicht button:hover {
+        background: #fff;
+    }
+</style>
+
+<script>
+    const galerie = document.querySelector<HTMLElement>("[data-galerie]");
+    const ansicht = document.querySelector<HTMLDialogElement>("#ansicht");
+    if (galerie && ansicht) {
+        const START = Number(galerie.dataset.start);
+        const alle = [...galerie.querySelectorAll<HTMLAnchorElement>("[data-bild]")];
+        const mehr = galerie.querySelector<HTMLButtonElement>("[data-mehr]")!;
+        const knoepfe = [...galerie.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+        const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        const wechsel = (tun: () => void) => {
+            if (ruhig || !document.startViewTransition) {
+                tun();
+                return Promise.resolve();
+            }
+            return document.startViewTransition(tun).finished.catch(() => {});
+        };
+
+        // --- Filter ---
+        let filter = "alle", offen = false;
+        const zeige = () => {
+            const treffer = alle.filter((a) => filter === "alle" || a.dataset.bild === filter);
+            const sichtbar = new Set(offen ? treffer : treffer.slice(0, START));
+            alle.forEach((a) => (a.hidden = !sichtbar.has(a)));
+            mehr.hidden = treffer.length <= sichtbar.size;
+            mehr.style.setProperty("display", mehr.hidden ? "none" : "flex", "important");
+            mehr.textContent = `Alle ${treffer.length} Bilder zeigen`;
+            knoepfe.forEach((k) => k.setAttribute("aria-pressed", String(k.dataset.filter === filter)));
+        };
+        const imBlick = (a: HTMLElement) => {
+            const r = a.getBoundingClientRect();
+            return !a.hidden && r.bottom > 0 && r.top < innerHeight;
+        };
+        const umbauen = async () => {
+            // Nur Kacheln im Blick einzeln animieren, der Rest blendet über
+            const namen = alle.map((a, i) => [a, `bild-${i}`] as const);
+            namen.forEach(([a, n]) => imBlick(a) && (a.style.viewTransitionName = n));
+            await wechsel(() => {
+                zeige();
+                namen.forEach(([a, n]) => (a.style.viewTransitionName = imBlick(a) ? n : ""));
+            });
+            alle.forEach((a) => (a.style.viewTransitionName = ""));
+        };
+        knoepfe.forEach((k) => k.addEventListener("click", () => {
+            filter = k.dataset.filter!;
+            offen = false;
+            umbauen();
+        }));
+        mehr.addEventListener("click", () => {
+            const erstes = alle.find((a) => a.hidden && (filter === "alle" || a.dataset.bild === filter));
+            offen = true;
+            zeige();
+            erstes?.focus({preventScroll: true});
+        });
+        zeige();
+
+        // --- Großansicht ---
+        const bild = ansicht.querySelector("img")!, text = ansicht.querySelector("p")!;
+        let gruppe: HTMLAnchorElement[] = [], nr = 0, quelle: HTMLElement | null = null;
+        const setze = (i: number) => {
+            nr = (i + gruppe.length) % gruppe.length;
+            const a = gruppe[nr];
+            bild.src = a.href;
+            bild.alt = a.querySelector("img")?.alt ?? "";
+            text.textContent = `${a.dataset.text} (${nr + 1} von ${gruppe.length})`;
+            // Nachbarn vorladen
+            [1, -1].forEach((d) => (new Image().src = gruppe[(nr + d + gruppe.length) % gruppe.length].href));
+        };
+        const oeffne = async (g: HTMLAnchorElement[], start: number, von: HTMLElement) => {
+            gruppe = g;
+            quelle = von.querySelector("img");
+            setze(start);
+            await Promise.race([bild.decode().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
+            if (quelle) quelle.style.viewTransitionName = "gross";
+            await wechsel(() => {
+                if (quelle) quelle.style.viewTransitionName = "";
+                bild.style.viewTransitionName = "gross";
+                if (!ansicht.open) ansicht.showModal();
+            });
+            bild.style.viewTransitionName = "";
+        };
+        document.addEventListener("click", (e) => {
+            const ziel = e.target as Element;
+            const kachel = ziel.closest<HTMLAnchorElement>("[data-bild]");
+            if (kachel) {
+                if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                e.preventDefault();
+                const g = alle.filter((a) => filter === "alle" || a.dataset.bild === filter);
+                return void oeffne(g, g.indexOf(kachel), kachel);
+            }
+            const knopf = ziel.closest<HTMLElement>("[data-oeffne]");
+            if (knopf) {
+                const g = alle.filter((a) => a.dataset.bild === knopf.dataset.oeffne)
+                    .sort((a, b) => Number(a.dataset.nr) - Number(b.dataset.nr));
+                if (g.length) oeffne(g, Math.max(0, g.findIndex((a) => a.dataset.datei === knopf.dataset.datei)), knopf);
+            }
+        });
+        const blaettern = (d: number) => setze(nr + d);
+        ansicht.addEventListener("click", (e) => {
+            const los = (e.target as Element).closest<HTMLElement>("[data-los]")?.dataset.los;
+            if (los === "zu" || e.target === ansicht) ansicht.close();
+            else if (los) blaettern(Number(los));
+        });
+        ansicht.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight") blaettern(1);
+            if (e.key === "ArrowLeft") blaettern(-1);
+        });
+        let x0 = 0;
+        ansicht.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), {passive: true});
+        ansicht.addEventListener("touchend", (e) => {
+            const d = e.changedTouches[0].clientX - x0;
+            if (Math.abs(d) > 50) blaettern(d < 0 ? 1 : -1);
+        });
+    }
+</script>

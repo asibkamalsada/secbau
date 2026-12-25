@@ -13,9 +13,15 @@ const files = import.meta.glob<{ default: ImageMetadata }>(
 
 export type Bild = { src: ImageMetadata; caption: string; file: string };
 
+/** Wörter, die in Bildtiteln klein bleiben (Dateinamen kennen keine Großschreibung) */
+const KLEIN = new Set(["vor", "vorher", "nachher", "fertig", "sauber", "planiert", "roden", "verlegen", "verputzt", "gespachtelt", "gedübelt"]);
+
 const toCaption = (file: string) =>
     file.replace(/\.[^.]+$/, "").replace(/^\d+-/, "").replace(/-/g, " ")
-        .replace(/ae/g, "ä").replace(/oe/g, "ö").replace(/(?<![aeq])ue/g, "ü");
+        .replace(/ae/g, "ä").replace(/oe/g, "ö").replace(/(?<![aeq])ue/g, "ü")
+        .replace("grossformat", "großformat")
+        .replace(" arbeiten", "arbeiten").replace("wdvs", "WDVS")
+        .split(" ").map((w, i) => (i && KLEIN.has(w) ? w : w[0].toUpperCase() + w.slice(1))).join(" ");
 
 const loadImages = (folder: string): Bild[] =>
     Object.entries(files)
@@ -30,9 +36,13 @@ const loadImages = (folder: string): Bild[] =>
 const pickCover = (bilder: Bild[], file?: string) =>
     bilder.find((b) => b.file === file) ?? bilder.at(-1);
 
+/** Reihenfolge = Bauablauf. Die Haus-Szene (haus.astro) baut Schritt für Schritt darauf auf. */
 const raw = [
     {
         id: "erdarbeiten",
+        label: "Erdarbeiten",
+        /** Vorschaubilder im Leistungsabschnitt (Nummer am Dateianfang) */
+        vorschau: ["05", "02", "03"],
         title: "Bagger- & Erdarbeiten",
         kurz: "Erdaushub, Ausschachtungen, Fundamentvorbereitung",
         cover: "05-bagger-arbeiten.jpg",
@@ -50,22 +60,10 @@ const raw = [
             "Ob Neubau, Anbau oder Sanierung – wir schaffen die solide Grundlage für Ihr Projekt.",
     },
     {
-        id: "aussenanlagen",
-        title: "Außenanlagen & Pflasterarbeiten",
-        kurz: "Einfahrten, Terrassen, Wege und Plätze",
-        cover: "05-pflaster-arbeiten.jpg",
-        text:
-            "Wir gestalten Ihre Außenanlagen funktional und langlebig. Vom Unterbau bis zum fertigen Belag erhalten Sie alles aus einer Hand.",
-        leistungen: [
-            "Pflasterarbeiten für Einfahrten, Terrassen, Wege und Plätze",
-            "Herstellen von Tragschichten und Unterbau",
-            "Abrissarbeiten von kleineren Bauwerken und Anlagen",
-        ],
-        footer:
-            "Ob Privatkunde oder Gewerbe – wir unterstützen Sie bei der Umsetzung Ihrer Vorhaben und sorgen für saubere, langlebige Ergebnisse.",
-    },
-    {
         id: "innenausbau",
+        label: "Innenausbau",
+        /** Vorschaubilder im Leistungsabschnitt (Nummer am Dateianfang) */
+        vorschau: ["06", "13", "03"],
         title: "Innenausbau",
         kurz: "Maurer-, Trockenbau-, Maler- und Fliesenarbeiten",
         cover: "13-bad-fliesen-fertig.jpg",
@@ -81,6 +79,9 @@ const raw = [
     },
     {
         id: "fassade",
+        label: "Fassade",
+        /** Vorschaubilder im Leistungsabschnitt (Nummer am Dateianfang) */
+        vorschau: ["07", "05", "09"],
         title: "Fassade & WDVS",
         kurz: "Wärmedämmung, Außenputz und Fassadenanstrich",
         cover: "07-sanierung-nachher.jpg",
@@ -94,8 +95,29 @@ const raw = [
         footer: "Für Neubau und Sanierung – energieeffizient und optisch ansprechend.",
     },
     {
+        id: "aussenanlagen",
+        label: "Außenanlagen",
+        /** Vorschaubilder im Leistungsabschnitt (Nummer am Dateianfang) */
+        vorschau: ["05", "06", "02"],
+        title: "Außenanlagen & Pflasterarbeiten",
+        kurz: "Einfahrten, Terrassen, Wege und Plätze",
+        cover: "05-pflaster-arbeiten.jpg",
+        text:
+            "Wir gestalten Ihre Außenanlagen funktional und langlebig. Vom Unterbau bis zum fertigen Belag erhalten Sie alles aus einer Hand.",
+        leistungen: [
+            "Pflasterarbeiten für Einfahrten, Terrassen, Wege und Plätze",
+            "Herstellen von Tragschichten und Unterbau",
+            "Abrissarbeiten von kleineren Bauwerken und Anlagen",
+        ],
+        footer:
+            "Ob Privatkunde oder Gewerbe – wir unterstützen Sie bei der Umsetzung Ihrer Vorhaben und sorgen für saubere, langlebige Ergebnisse.",
+    },
+    {
         id: "gruenpflege",
-        title: "Unkrautbeseitigung & Solarparkpflege",
+        label: "Grünpflege",
+        /** Vorschaubilder im Leistungsabschnitt (Nummer am Dateianfang) */
+        vorschau: ["02", "01"],
+        title: "Unkraut\u00ADbeseitigung & Solarparkpflege",
         kurz: "Unkrautbeseitigung, Solarparks, Grasmähen",
         cover: "02-boeschungsmaeher.jpg",
         text:
@@ -112,7 +134,10 @@ const raw = [
 
 export const sections = raw.map((s) => {
     const bilder = loadImages(s.id);
-    return {...s, bilder, coverImg: pickCover(bilder, s.cover)};
+    const vorschau = s.vorschau
+        .map((nr) => bilder.find((b) => b.file.startsWith(`${nr}-`)))
+        .filter((b): b is Bild => Boolean(b));
+    return {...s, bilder, vorschau, coverImg: pickCover(bilder, s.cover)};
 });
 
 export const EINSATZGEBIET = "Leipzig, Halle, Schkeuditz & Umgebung (bis 200 km)";

@@ -1,6 +1,7 @@
 ---
-import "@fontsource-variable/inter";
+import "@fontsource-variable/archivo/wdth.css";
 import "../styles/global.css";
+import Icon from "../components/icon.astro";
 
 interface Props {
     title?: string;
@@ -14,21 +15,24 @@ const {
     ogImage,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const og = ogImage ? new URL(ogImage, Astro.site).href : new URL("/logo.png", Astro.site).href;
+const og = new URL(ogImage ?? "/logo.png", Astro.site).href;
 
 const nav = [
-    {href: "#leistungen", label: "Leistungen"},
-    {href: "#kontakt", label: "Kontakt"},
+    {href: "/#leistungen", label: "Leistungen"},
+    {href: "/#vorher-nachher", label: "Vorher / Nachher"},
+    {href: "/#galerie", label: "Galerie"},
+    {href: "/#kontakt", label: "Kontakt"},
 ];
 ---
-<html lang="de" class="scroll-smooth">
+<!doctype html>
+<html lang="de">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>{title}</title>
     <meta name="description" content={description}/>
     <link rel="canonical" href={canonical}/>
-    <meta name="theme-color" content="#f6c21b"/>
+    <meta name="theme-color" content="#ffbe00"/>
     <meta property="og:type" content="website"/>
     <meta property="og:locale" content="de_DE"/>
     <meta property="og:title" content={title}/>
@@ -38,47 +42,105 @@ const nav = [
     <link rel="icon" type="image/png" href="/favicon.png"/>
     <link rel="apple-touch-icon" href="/favicon.png"/>
     <script is:inline>document.documentElement.classList.add('js')</script>
-    <script is:inline src="/reveal.js" defer></script>
 </head>
-<body class="min-h-screen flex flex-col bg-white text-stone-900 antialiased">
-<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 btn btn-primary">Zum Inhalt springen</a>
+<body class="flex min-h-screen flex-col bg-putz text-[1.0625rem] leading-relaxed text-tinte antialiased">
+<a href="#main" class="btn btn-tinte sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">Zum Inhalt springen</a>
 
-<header class="sticky top-0 z-30 border-b border-stone-200/70 bg-white/80 backdrop-blur-md">
-    <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <a href="/" class="flex shrink-0 items-center" aria-label="Secbau – Startseite">
-            <img src="/logo-sm.png" alt="Secbau Logo" width="92" height="48" class="h-10 w-auto"/>
+<header class="fixed inset-x-0 top-0 z-30 px-3 pt-3 sm:px-6 sm:pt-4" style="view-transition-name: kopf">
+    <nav aria-label="Hauptnavigation" class="mx-auto flex max-w-[82rem] items-center justify-between gap-4 rounded-2xl bg-white py-2 pl-4 pr-2 shadow-[0_6px_24px_rgb(38_23_14/.14)]">
+        <a href="/" aria-label="Secbau – Startseite" class="shrink-0">
+            <img src="/logo-sm.png" alt="Secbau Logo" width="92" height="48" class="h-10 w-auto sm:h-11"/>
         </a>
-        <div class="flex items-center gap-1 sm:gap-2">
-            <ul class="flex items-center text-sm font-medium text-stone-700">
-                {nav.map(n =>
-                        <li><a class="rounded-full px-3 py-2 transition-colors hover:bg-stone-100 hover:text-stone-950" href={n.href}>{n.label}</a></li>)}
-            </ul>
-            <a href="#kontakt" class="btn btn-primary hidden sm:inline-flex">Angebot anfragen</a>
+        <ul class="hidden items-center gap-1 font-semibold lg:flex">
+            {nav.slice(0, 3).map((n) => <li><a class="navlink" href={n.href}>{n.label}</a></li>)}
+        </ul>
+        <div class="flex items-center gap-2">
+            <a href="/#kontakt" class="btn btn-gelb !hidden sm:!inline-flex">Angebot anfragen</a>
+            <button type="button" popovertarget="menue" aria-label="Menü öffnen" class="grid size-12 place-items-center rounded-xl bg-putz lg:hidden"><Icon name="menue" class="size-6"/></button>
         </div>
     </nav>
 </header>
 
-<main id="main" class="flex-1">
-    <slot/>
-</main>
+<div id="menue" popover class="menue dunkel">
+    <button type="button" popovertarget="menue" popovertargetaction="hide" aria-label="Menü schließen" class="absolute right-5 top-5 grid size-12 place-items-center rounded-xl bg-white/10"><Icon name="zu" class="size-6"/></button>
+    <ul>
+        {nav.map((n) => <li><a href={n.href} class="breit block py-3 text-4xl">{n.label}</a></li>)}
+    </ul>
+    <a href="mailto:info@secbau.de" class="mt-8 block text-lg text-gelb">info@secbau.de</a>
+</div>
 
-<footer class="bg-stone-950 text-stone-400">
-    <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-10 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>© {new Date().getFullYear()} Secbau – Ihr Zuhause, unser Handwerk. Alles aus einer Hand.</p>
-        <ul class="flex gap-5">
-            <li><a class="hover:text-white" href="#kontakt">Kontakt</a></li>
-            <li><a class="hover:text-white" href="#impressum">Impressum</a></li>
-            <li><a class="hover:text-white" href="#datenschutz">Datenschutz</a></li>
+<main id="main" class="flex-1"><slot/></main>
+
+<footer class="dunkel overflow-hidden bg-erde-tief text-[#cbb9a9]">
+    <div class="container-x flex flex-col gap-6 pt-12 sm:flex-row sm:justify-between">
+        <p>Bau, Ausbau und Pflege aus einer Hand.<br/>Ludwig Hupfeld Straße 16, 04178 Leipzig</p>
+        <ul class="flex flex-wrap gap-x-7 gap-y-2 font-semibold text-white">
+            <li><a class="hover:text-gelb" href="mailto:info@secbau.de">info@secbau.de</a></li>
+            {/* ids fangen alte Links auf /#impressum und /#datenschutz ab */}
+            <li><a id="impressum" class="hover:text-gelb" href="/impressum/">Impressum</a></li>
+            <li><a id="datenschutz" class="hover:text-gelb" href="/datenschutz/">Datenschutz</a></li>
         </ul>
     </div>
+    <p class="container-x mt-6 text-sm">© {new Date().getFullYear()} Secbau</p>
+    <p aria-hidden="true" class="riese">SECBAU</p>
 </footer>
-
-<button id="scrollTopBtn" aria-label="Nach oben">
-    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-         stroke-width="2.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
-    </svg>
-</button>
-<script is:inline src="/scrollTop.js" defer></script>
 </body>
 </html>
+
+<style>
+    .navlink {
+        display: block;
+        padding: .65rem 1rem;
+        border-radius: .75rem;
+        transition: background-color .2s;
+    }
+
+    .navlink:hover {
+        background: var(--color-putz);
+    }
+
+    .menue {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        padding: 6rem 1.75rem 2rem;
+        background: var(--color-erde-tief);
+        color: #fff;
+        translate: 0 -100%;
+        transition: translate .4s cubic-bezier(.2, .8, .2, 1), display .4s allow-discrete, overlay .4s allow-discrete;
+    }
+
+    .menue:popover-open {
+        translate: 0 0;
+    }
+
+    @starting-style {
+        .menue:popover-open {
+            translate: 0 -100%;
+        }
+    }
+
+    /* Name, halb im Erdreich vergraben */
+    .riese {
+        margin: 2rem 0 -.23em;
+        text-align: center;
+        font-weight: 900;
+        font-stretch: 125%;
+        font-size: 17.4vw;
+        line-height: .8;
+        letter-spacing: -.03em;
+        color: var(--color-erde);
+        user-select: none;
+    }
+</style>
+
+<script>
+    // Mobiles Menü nach Klick auf einen Link schließen
+    const menue = document.getElementById("menue");
+    menue?.addEventListener("click", (e) => {
+        if ((e.target as Element).closest("a")) menue.hidePopover?.();
+    });
+</script>
