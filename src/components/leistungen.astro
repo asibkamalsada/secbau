@@ -1,0 +1,248 @@
+---
+/** leistungen.astro — Fünf Leistungen als Bauablauf. Das Haus bleibt stehen, die Texte scrollen. */
+import {Image} from "astro:assets";
+import Haus from "./haus.astro";
+import Icon from "./icon.astro";
+import {sections} from "../lib/sections";
+---
+<section id="leistungen" class="ablauf" data-ablauf data-schritt="0" aria-labelledby="leistungen-titel">
+    <div class="container-x pb-10 pt-20 sm:pt-28">
+        <h2 id="leistungen-titel" class="h-gross max-w-[17ch]">Vom ersten Aushub bis zum gemähten Rasen.</h2>
+        <p class="mt-5 max-w-[52ch] text-lg">Ein Haus braucht viele Gewerke. Bei uns haben Sie dafür einen Ansprechpartner. Scrollen Sie, wir bauen schon mal.</p>
+    </div>
+
+    <div class="raster">
+        <div class="buehne">
+            <Haus/>
+            <ol class="leiste" aria-label="Bauabschnitte">
+                {sections.map((s, i) => <li><a href={`#${s.id}`} data-marke={i + 1}><span>{s.label}</span></a></li>)}
+            </ol>
+        </div>
+
+        <div class="schritte">
+            {sections.map((s, i) => (
+                <article id={s.id} data-abschnitt={i + 1} class="schritt" aria-labelledby={`${s.id}-titel`}>
+                    <div class="karte">
+                        <h3 id={`${s.id}-titel`} class="text-[clamp(1.6rem,3vw,2.5rem)]">{s.title}</h3>
+                        <p class="mt-4">{s.text}</p>
+                        <ul class="mt-5 grid gap-2 font-semibold leading-snug">
+                            {s.leistungen.map((l) => <li class="flex gap-3"><Icon name="haken" class="mt-0.5 size-5 flex-none text-[#a87400]"/>{l}</li>)}
+                        </ul>
+                        {s.vorschau.length > 0 && (
+                            <div class="fotos">
+                                {s.vorschau.map((b, j) => (
+                                    <button type="button" data-oeffne={s.id} data-datei={b.file} style={`--j:${j}`} aria-label={`Bild vergrößern: ${b.caption}`}>
+                                        <Image src={b.src} alt="" widths={[240, 420]} sizes="(min-width: 640px) 200px, 30vw"/>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                        <div class="mt-6 flex flex-wrap gap-3">
+                            <a href="#kontakt" data-anfrage={s.id} class="btn btn-gelb">Angebot anfragen <Icon name="pfeil"/></a>
+                            <button type="button" data-oeffne={s.id} class="btn bg-putz hover:bg-[#e6e2d9]"><Icon name="bilder"/>{s.bilder.length} Bilder</button>
+                        </div>
+                    </div>
+                </article>
+            ))}
+        </div>
+    </div>
+</section>
+
+<style>
+    .ablauf {
+        --luft: #e8f1f3;
+        position: relative;
+        overflow-x: clip;
+        background: var(--luft);
+        transition: background-color 1.2s;
+    }
+
+    .ablauf[data-schritt="2"] {
+        --luft: #d5e8ef;
+    }
+
+    .ablauf[data-schritt="3"] {
+        --luft: #bfe0ea;
+    }
+
+    .ablauf[data-schritt="4"] {
+        --luft: #cfe3dc;
+    }
+
+    .ablauf[data-schritt="5"] {
+        --luft: #ffdcae;
+    }
+
+    .buehne {
+        position: sticky;
+        top: 0;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+    .leiste {
+        position: absolute;
+        inset: auto 0 0;
+        display: flex;
+        justify-content: center;
+        gap: .4rem;
+        padding: 1rem;
+    }
+
+    .leiste a {
+        display: block;
+        padding: .45rem .8rem;
+        border-radius: .6rem;
+        color: #dccbbb;
+        font-size: .9rem;
+        font-weight: 700;
+        transition: background-color .3s, color .3s;
+    }
+
+    .leiste a:hover {
+        color: #fff;
+    }
+
+    .leiste a:global(.an) {
+        background: var(--color-gelb);
+        color: var(--color-tinte);
+    }
+
+    .leiste a:focus-visible {
+        outline-color: var(--color-gelb);
+    }
+
+    .karte {
+        padding: clamp(1.4rem, 3vw, 2.5rem);
+        border-radius: 1.5rem;
+        background: #fff;
+        box-shadow: 0 18px 50px rgb(38 23 14 / .12);
+    }
+
+    .fotos {
+        display: flex;
+        gap: .6rem;
+        margin-top: 1.5rem;
+    }
+
+    .fotos button {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        aspect-ratio: 1;
+        border-radius: .9rem;
+        rotate: calc((var(--j) - 1) * 1.5deg);
+        transition: rotate .3s, scale .3s;
+    }
+
+    .fotos button:hover {
+        rotate: 0deg;
+        scale: 1.06;
+        z-index: 1;
+    }
+
+    .fotos :global(img) {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Schmal: Bühne klebt oben, Karten laufen darunter durch */
+    @media (max-width: 1023px) {
+        .buehne {
+            height: 44svh;
+            padding-top: 4.5rem;
+            background: var(--luft);
+            transition: background-color 1.2s;
+        }
+
+        .leiste {
+            display: none;
+        }
+
+        .schritt {
+            padding: 1.25rem 1rem 22svh;
+            scroll-margin-top: 44svh;
+        }
+
+        .schritt:last-child {
+            padding-bottom: 4rem;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .raster {
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        }
+
+        .buehne {
+            height: 100svh;
+            padding-top: 6rem;
+        }
+
+        .schritte {
+            padding: 0 clamp(2rem, 5vw, 6rem) 12svh 1rem;
+        }
+
+        .schritt {
+            display: grid;
+            align-items: center;
+            min-height: 100svh;
+            padding: 5.5rem 0 2rem;
+            scroll-margin-top: 0;
+        }
+
+        .schritt:not(:last-child) {
+            margin-bottom: 25svh;
+        }
+
+        .schritte {
+            position: relative;
+            z-index: 2;
+        }
+
+        .fotos button {
+            aspect-ratio: 4 / 3;
+        }
+
+        /* Boden der Zeichnung läuft unter den Karten weiter */
+        .buehne {
+            overflow: visible;
+        }
+    }
+</style>
+
+<script>
+    const ablauf = document.querySelector<HTMLElement>("[data-ablauf]");
+    if (ablauf) {
+        const abschnitte = [...ablauf.querySelectorAll<HTMLElement>("[data-abschnitt]")];
+        const marken = [...ablauf.querySelectorAll<HTMLElement>("[data-marke]")];
+        const setze = (n: number) => {
+            if (ablauf.dataset.schritt === String(n)) return;
+            ablauf.dataset.schritt = String(n);
+            abschnitte.forEach((_, i) => ablauf.querySelector(`.b${i + 1}`)?.classList.toggle("an", i < n));
+            marken.forEach((m, i) => {
+                m.classList.toggle("an", i + 1 === n);
+                if (i + 1 === n) m.setAttribute("aria-current", "step");
+                else m.removeAttribute("aria-current");
+            });
+        };
+        // Aktiv ist der letzte Abschnitt, dessen Karte die Auslöselinie erreicht hat
+        const pruefe = () => {
+            const linie = innerHeight * .78;
+            setze(abschnitte.filter((a) => a.firstElementChild!.getBoundingClientRect().top < linie).length);
+        };
+        let wartet = false;
+        addEventListener("scroll", () => {
+            if (wartet) return;
+            wartet = true;
+            requestAnimationFrame(() => {
+                wartet = false;
+                pruefe();
+            });
+        }, {passive: true});
+        addEventListener("resize", pruefe);
+        pruefe();
+    }
+</script>

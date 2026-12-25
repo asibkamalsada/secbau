@@ -1,0 +1,292 @@
+---
+/**
+ * haus.astro — Die Haus-Szene neben den Leistungen. Klasse "an" je Bauabschnitt (.b1 … .b5),
+ * gesetzt in leistungen.astro. Ohne JavaScript ist das fertige Haus zu sehen.
+ */
+const reihe = (n: number) => Array.from({length: n}, (_, i) => i);
+const wand = "M230 560V300L430 166 630 300V560Z";
+---
+<svg class="haus" viewBox="0 0 900 740" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Zeichnung: Ein Haus entsteht vom Erdaushub bis zum fertigen Garten">
+    <defs>
+        <clipPath id="h-wand"><path d={wand}/></clipPath>
+        <pattern id="h-fliesen" width="26" height="26" patternUnits="userSpaceOnUse"><path fill="#bcd9dc" d="M0 0h26v26H0z"/><path d="M0 0H26M0 0V26" stroke="#fff" stroke-width="3"/></pattern>
+        <pattern id="h-ziegel" width="36" height="24" patternUnits="userSpaceOnUse"><path fill="#c8694a" d="M0 0h36v24H0z"/><path d="M0 1H36M0 13H36M2 0V12M20 12V24" stroke="#e8b49d" stroke-width="2.5"/></pattern>
+        <pattern id="h-platten" width="80" height="40" patternUnits="userSpaceOnUse"><path fill="#f7e9a8" d="M0 0h80v40H0z"/><path d="M0 1H80M0 21H80M1 0V20M41 20V40" stroke="#d6bf62" stroke-width="2.5"/><g fill="#d6bf62"><circle cx="40" cy="10" r="3"/><circle cx="80" cy="30" r="3"/><circle cy="30" r="3"/></g></pattern>
+    </defs>
+
+    <circle class="sonne" cx="740" cy="130" r="56" fill="#ffbe00"/>
+    <g class="wolke" fill="#fff"><path d="M90 150a30 30 0 0 1 52-20 38 38 0 0 1 70 12 24 24 0 0 1 4 47H96a20 20 0 0 1-6-39Z"/></g>
+    <path d="M-1500 560V500C-900 440-500 540 0 500S600 440 1000 480 1900 520 2400 470 3100 480 3500 500V560Z" fill="#fff" opacity=".45"/>
+
+    <!-- Erdreich -->
+    <path d="M-1500 560H3500V760H-1500Z" fill="var(--color-erde)"/>
+    <path d="M-1500 690H3500V760H-1500Z" fill="var(--color-erde-tief)"/>
+    <g fill="#5b3f2b"><ellipse cx="80" cy="620" rx="14" ry="8"/><ellipse cx="160" cy="668" rx="9" ry="6"/><ellipse cx="730" cy="640" rx="16" ry="9"/><ellipse cx="840" cy="610" rx="10" ry="6"/><ellipse cx="420" cy="712" rx="13" ry="7"/></g>
+
+    <!-- 1 Erdarbeiten: Grube, Fundament, Minibagger -->
+    <g class="b1">
+        <path class="grube" d="M196 559H664L636 654H224Z" fill="#ac8a6c"/>
+        <g class="fundament"><path d="M238 560H622V646H238Z" fill="#a9aba9"/><path d="M238 560H622V576H238Z" fill="#c9cbc9"/><path d="M238 620H622M334 576V646M430 576V646M526 576V646" stroke="#8f918f" stroke-width="3"/></g>
+        <g class="bagger">
+            <path d="M700 560q24-46 62-40t58 40Z" fill="#6b4a31"/>
+            <g class="fahrt">
+                <g class="arm"><path d="M118 498 60 430 74 418 138 486Z" fill="var(--color-gelb)"/><g class="unterarm"><path d="M58 424 26 500l14 6L80 432Z" fill="var(--color-gelb)"/><path d="M20 496l26 10q-4 34-34 32 0-26 8-42Z" fill="#17130f"/></g></g>
+                <path d="M120 470h88q12 0 12 12v44H112Z" fill="var(--color-gelb)"/><path d="M128 418h50v72h-62Z" fill="#17130f"/><path d="M134 428h34v34h-42Z" fill="#bfe0ea"/>
+                <rect x="104" y="526" width="124" height="34" rx="17" fill="#17130f"/><rect x="116" y="536" width="100" height="14" rx="7" fill="#6e6258"/>
+            </g>
+        </g>
+    </g>
+
+    <!-- 2 Innenausbau: Schnitt durchs Haus -->
+    <g class="b2">
+        <g class="hoch"><g clip-path="url(#h-wand)">
+            <path d={wand} fill="#efe6da"/>
+            <path d="M230 304H430V424H230Z" fill="#f3c9a5"/><path d="M430 304H630V424H430Z" fill="url(#h-fliesen)"/>
+            <path d="M230 434H630V560H230Z" fill="#dfe6d6"/>
+            <path d="M230 166H630V300H230Z" fill="#dcb98d"/>
+            <path d="M230 548H630V560H230Z" fill="#9c6b43"/><path d="M230 412H430V424H230Z" fill="#9c6b43"/>
+        </g></g>
+        <g class="moebel">
+            <path d="M268 412v-30h26v-16h70v16h26v30Z" fill="#5f7d8c"/><path d="M294 366h70v22h-70Z" fill="#fff"/>
+            <path d="M486 412q-10-34-10-40h106q0 30-10 40Z" fill="#fff"/><path d="M566 372v-34q0-12-14-12" stroke="#17130f" stroke-width="5" fill="none"/>
+            <path d="M330 434v36" stroke="#17130f" stroke-width="4"/><path d="M306 494q0-26 24-26t24 26Z" fill="#e2571e"/><circle class="licht" cx="330" cy="498" r="9" fill="#ffe9a8"/>
+            <path d="M286 548v-14h88v14M298 534v-8h64v8" fill="#9c6b43"/>
+            <path d="M470 548h28v-20h28v-20h28v-20h28v-20h28v-20h20" stroke="#17130f" stroke-width="7" fill="none" stroke-linejoin="round"/>
+        </g>
+        <g class="mauer" fill="none" stroke="url(#h-ziegel)" stroke-width="22"><path d="M241 560V300M619 560V300"/></g>
+        <path class="mauer" d="M230 429H630M430 304V424" stroke="#a9aba9" stroke-width="11"/>
+        <path class="dach" d="M520 222V148h38v104Z" fill="#c8694a"/>
+        <path class="dach" d="M190 326 430 150 670 326" fill="none" stroke="#17130f" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+
+    <!-- 3 Fassade: Dämmung, dann Putz, Gerüst -->
+    <g class="b3">
+        <path class="daemmung" d={wand} fill="url(#h-platten)"/>
+        <g class="putz">
+            <path d={wand} fill="#fff"/>
+            <path d="M530 233 630 300V560H530Z" fill="#17130f" opacity=".05"/>
+            <path d="M230 536H630V560H230Z" fill="#b9b3a8"/>
+            <g class="fenster" stroke="#17130f" stroke-width="7" fill="#8fb9c8"><path d="M284 334h72v66h-72ZM504 334h72v66h-72ZM284 456h72v62h-72Z"/><circle cx="430" cy="252" r="25"/></g>
+            <path d="M320 334v66M540 334v66M320 456v62" stroke="#17130f" stroke-width="5"/>
+            <path d="M472 560V446h74V560Z" fill="#a83f1c"/><path d="M484 458h50v36h-50Z" fill="#8fb9c8"/><circle cx="534" cy="512" r="4.5" fill="#ffbe00"/>
+        </g>
+        <g class="geruest" stroke="#6e7a80" stroke-width="6" fill="none"><path d="M214 560V280M300 560V250M388 560V170M474 560V170M560 560V250M646 560V280"/><path d="M204 470H656M204 380H656M204 290H656" stroke="#b98a55" stroke-width="10"/><path d="M214 470 300 380M560 560 646 470" stroke-width="4"/></g>
+    </g>
+
+    <!-- 4 Außenanlagen: Pflastersteine fallen an ihren Platz -->
+    <g class="b4">
+        {reihe(24).map((i) => <rect class="stein" style={`--i:${i}`} x={-26 + i * 40} y="556" width="37" height="17" rx="3" fill={["#8f989c", "#a9b0b2", "#c08d72"][(i * 5) % 3]}/>)}
+        <g class="stein" style="--i:10"><path d="M462 542h94v16h-94Z" fill="#c9cbc9"/><path d="M462 542h94v5h-94Z" fill="#e4e5e4"/></g>
+        <g class="stein" style="--i:4"><path d="M120 558v-94" stroke="#17130f" stroke-width="7"/><path d="M102 466h36l-7-24h-22Z" fill="#17130f"/><path class="licht" d="M106 466h28v7h-28Z" fill="#ffe9a8"/></g>
+    </g>
+
+    <!-- 5 Grünpflege: Baum, Hecke, Solartisch, Mäher -->
+    <g class="b5">
+        <g class="wuchs" style="--i:0"><path d="M52 560V400" stroke="#6b4a31" stroke-width="15"/><path d="M52 470 84 432" stroke="#6b4a31" stroke-width="8"/><circle cx="52" cy="350" r="66" fill="#5f9a3c"/><circle cx="14" cy="396" r="42" fill="#4d8330"/><circle cx="92" cy="394" r="46" fill="#4d8330"/><circle cx="70" cy="330" r="34" fill="#7db653"/></g>
+        <g class="wuchs" style="--i:2"><path d="M146 560q-6-50 34-50 34 0 34 50Z" fill="#4d8330"/><path d="M160 540q0-22 20-24" stroke="#7db653" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+        <g class="wuchs" style="--i:3"><path d="M764 560V492M836 560V462" stroke="#6e7a80" stroke-width="8"/><path d="M724 510 868 430 882 452 738 532Z" fill="#1f4c70"/><path d="M772 484l14 22M820 457l14 22M731 521 875 441" stroke="#8fb9c8" stroke-width="3"/></g>
+        <path class="rasen" d="M640 560q8-20 12 0 6-26 14 0 6-16 12 0 8-28 14 0 6-18 12 0 8-24 14 0 6-16 12 0 8-28 14 0 6-18 12 0 8-24 14 0 6-16 12 0 8-28 14 0 6-18 12 0 8-24 14 0 6-16 12 0 8-28 14 0 6-18 12 0V568H640Z" fill="#5f9a3c"/>
+        <g class="maeher"><path d="M640 544 612 500h-18" stroke="#17130f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M634 552v-14q0-10 10-10h40q12 0 14 24Z" fill="#e2571e"/><path d="M650 528v-12h24v12Z" fill="#17130f"/><circle cx="644" cy="552" r="10" fill="#17130f"/><circle cx="690" cy="552" r="10" fill="#17130f"/></g>
+    </g>
+</svg>
+
+<style is:global>/* Global, weil .js und .an von außen gesetzt werden. Alles ist unter .haus gekapselt */
+    .haus {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+    }
+
+    .haus * {
+        transform-box: fill-box;
+    }
+
+    .haus .sonne {
+        transition: transform 1.4s cubic-bezier(.3, .7, .2, 1);
+    }
+
+    .haus .wolke {
+        animation: ziehen 26s ease-in-out infinite alternate;
+    }
+
+    @keyframes ziehen {
+        to {
+            transform: translateX(140px);
+        }
+    }
+
+    /* Übergänge. Ausgangszustände gelten nur mit JS und solange der Abschnitt nicht "an" ist */
+    .haus .grube, .haus .fundament, .haus .hoch, .haus .daemmung, .haus .putz {
+        clip-path: inset(0);
+        transition: clip-path .9s cubic-bezier(.5, 0, .2, 1);
+    }
+
+    .haus .fundament {
+        transition-delay: .5s;
+    }
+
+    .haus .putz {
+        transition-delay: .55s;
+    }
+
+    .haus .bagger, .haus .moebel, .haus .mauer, .haus .dach, .haus .geruest, .haus .stein, .haus .wuchs, .haus .rasen, .haus .maeher {
+        transition: transform .7s cubic-bezier(.3, 1.4, .5, 1), opacity .4s;
+    }
+
+    .haus .bagger {
+        transition: transform 1.3s cubic-bezier(.2, .7, .3, 1), opacity .2s;
+    }
+
+    .haus .mauer {
+        transform-origin: bottom;
+    }
+
+    .haus .hoch {
+        transition-delay: .25s;
+    }
+
+    .haus .dach {
+        transition-delay: .6s;
+    }
+
+    .haus .moebel {
+        transition-delay: .9s;
+    }
+
+    .haus .stein {
+        transition-delay: calc(var(--i) * 35ms);
+    }
+
+    .haus .wuchs {
+        transform-origin: bottom;
+        transition-delay: calc(var(--i) * 130ms);
+    }
+
+    .haus .rasen {
+        transform-origin: bottom;
+        transition-delay: .2s;
+    }
+
+    .haus .fahrt {
+        translate: 620px 0;
+    }
+
+    .haus .arm {
+        transform-origin: 100% 100%;
+        animation: heben 3.2s ease-in-out infinite alternate;
+    }
+
+    .haus .unterarm {
+        transform-origin: 80% 0;
+        animation: heben 2.1s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes heben {
+        from {
+            transform: rotate(-9deg);
+        }
+        to {
+            transform: rotate(13deg);
+        }
+    }
+
+    .haus .maeher {
+        animation: maehen 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes maehen {
+        from {
+            translate: 20px 0;
+        }
+        to {
+            translate: 190px 0;
+        }
+    }
+
+    .js .haus {
+        & .b1:not(.an) .grube, & .b1:not(.an) .fundament {
+            clip-path: inset(0 0 100% 0);
+        }
+
+        & .b1:not(.an) .bagger {
+            transform: translateX(1100px);
+            opacity: 0;
+        }
+
+        & .b2:not(.an) .hoch {
+            clip-path: inset(100% 0 0 0);
+        }
+
+        & .b2:not(.an) .mauer {
+            transform: scaleY(0);
+            opacity: 0;
+        }
+
+        & .b2:not(.an) .dach {
+            transform: translateY(-140px);
+            opacity: 0;
+        }
+
+        & .b2:not(.an) .moebel {
+            transform: translateY(-14px);
+            opacity: 0;
+        }
+
+        & .b3:not(.an) .daemmung, & .b3:not(.an) .putz {
+            clip-path: inset(0 100% 0 0);
+        }
+
+        & .b3:not(.an) .geruest {
+            transform: translateY(60px);
+            opacity: 0;
+        }
+
+        & .b4:not(.an) .stein {
+            transform: translateY(-190px) rotate(20deg);
+            opacity: 0;
+        }
+
+        & .b5:not(.an) .wuchs {
+            transform: scale(0);
+        }
+
+        & .b5:not(.an) .rasen {
+            transform: scaleY(0);
+        }
+
+        & .b5:not(.an) .maeher {
+            opacity: 0;
+        }
+    }
+
+    /* Bagger fährt nach dem Aushub ab, das Gerüst nach der Fassade */
+    .haus .b1:has(~ .b2.an) .bagger {
+        transform: translateX(1100px);
+        opacity: 0;
+        transition: transform 1.3s cubic-bezier(.6, 0, .8, .6), opacity .2s 1.1s;
+    }
+
+    .haus .b3:has(~ .b4.an) .geruest {
+        transform: translateY(60px);
+        opacity: 0;
+        transition-delay: 0s;
+    }
+
+    /* Feierabend: Sonne tiefer, Licht im Haus */
+    .haus:has(.b5.an) .sonne {
+        transform: translateY(170px) scale(1.35);
+    }
+
+    .haus .fenster {
+        transition: fill .8s .5s;
+    }
+
+    .haus .b3:has(~ .b5.an) .fenster {
+        fill: #ffd76b;
+    }
+
+    html:not(.js) .haus :is(.bagger, .geruest) {
+        display: none;
+    }
+</style>
